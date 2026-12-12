@@ -45,7 +45,7 @@ $threadid = $threadoption['id'];
             <input type="submit" placeholder="投稿!" name="submitbutton" id="submitbutton">
         </form>
     </div>
-    <div id="place"></div>
+    <div ><ul id="place"></ul></div>
     <script src='read.js?threadid=<?php echo $threadid?>'></script>
 </body>
 </html>

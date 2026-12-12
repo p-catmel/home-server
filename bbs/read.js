@@ -5,8 +5,7 @@ async function live(){
     if(threadid == null) return;
     const response = await fetch(`helper.php?id=${threadid}&max=${max}&exec=enquiry`);
     const data = await response.json();
-    const ul = document.createElement('ul');
-    
+    if(data.length == 0) return;
     max = data[data.length-1]['resid'];
     data.forEach(dat => {
         const li = document.createElement('li');
@@ -22,9 +21,8 @@ async function live(){
         whole.appendChild(menu);
         whole.appendChild(body);
         li.appendChild(whole);
-        ul.appendChild(li);
+        place.appendChild(li);
     });
-    place.appendChild(ul);
 }
 //
 document.getElementById('postform').addEventListener("submit",  async function (e) {

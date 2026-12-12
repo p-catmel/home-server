@@ -1,0 +1,26 @@
+<html>
+<head>
+    <meta lang="ja">
+    <meta charset="UTF-8">
+    <title>404 not found!</title>
+    <style>
+        body{background-color: #e5ebee;}
+    </style>
+</head>
+<body>
+    <h1>404、ファイルが見つからなかった…</h1>
+    <h4 id="counter"></h4>
+    <script>
+        let count = 5;
+        const counter = document.getElementById('counter');
+        counter.textContent = `あと${count}秒後にスレッド一覧に戻ります〜`;
+        setInterval(() => {
+            count--;
+            counter.textContent = `あと${count}秒後にスレッド一覧に戻ります〜`;
+            if(count < 1){
+                window.location.href = "index.php";
+            }
+        }, 1000);
+    </script>
+</body>    
+</html>

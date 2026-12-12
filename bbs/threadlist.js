@@ -18,5 +18,5 @@ async function load(){
 }
 setInterval(() => {
     load();
-}, 1000);
+}, 300000);
 load();

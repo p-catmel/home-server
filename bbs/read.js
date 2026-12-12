@@ -1,6 +1,7 @@
 const place = document.getElementById('place');
 const threadid = new URLSearchParams(window.location.search).get('threadid');
 let max = 0;
+let threadresid = 0;
 async function live(){
     if(threadid == null) return;
     const response = await fetch(`helper.php?id=${threadid}&max=${max}&exec=enquiry`);
@@ -8,11 +9,15 @@ async function live(){
     if(data.length == 0) return;
     max = data[data.length-1]['resid'];
     data.forEach(dat => {
+        threadresid++;
         const li = document.createElement('li');
         const whole = document.createElement('div');
         const menu = document.createElement('div');
+            const threadresno = document.createElement('span');
+            threadresno.textContent = threadresid + ".  "
             const resid = document.createElement('span');
             resid.textContent = "No." + dat.resid;
+        menu.appendChild(threadresno);
         menu.appendChild(resid);
         const body = document.createElement('div');
             const res = document.createElement('span');

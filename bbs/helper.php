@@ -1,5 +1,6 @@
 <?php
 session_start();
+if(empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 require "tools/dbget.php";
 function enquirysql(){
     $threadid = $_GET['id'] ?? '';
@@ -18,6 +19,8 @@ function load(){
     echo json_encode($list);
 }
 function createres(){
+    $csrf = $_POST['csrf'] ?? '';
+    if(!is_string($csrf) || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'],$csrf)) die("異常を検知しました！終了します…");
     $threadid = $_GET['id'];
     $res = $_POST['res'];
     $act = $_POST['act'];

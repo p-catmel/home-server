@@ -11,6 +11,7 @@ function autologin(){
     if(!hash_equals($cookiedata['hashtoken'],hash('sha256',$remembercookie[1])) || $cookiedata['expires'] < time()){
         return;
     }
+    session_regenerate_id(true);
     $userid = $cookiedata['userid'];
     $userdata = getusers(1,$userid);
     $_SESSION['userid'] = $userid;

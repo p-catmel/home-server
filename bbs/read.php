@@ -1,27 +1,15 @@
 <?php
+require_once 'tools/autologin.php';
+session_start();
 function firstload(){
-    $threadlist = new PDO('sqlite:db/threadlist.db');
-    $threadlist->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $createsql = "CREATE TABLE IF NOT EXISTS list(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        threadtitle TEXT NOT NULL,
-        firstres TEXT NOT NULL,
-        delkey TEXT NOT NULL
-    )";
-    $threadlist->exec($createsql);
-    $stmt = $threadlist->query('SELECT * FROM list');
-    $list = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $threadid = filter_input(INPUT_GET,'threadid',FILTER_VALIDATE_INT);
     if(!$threadid){
         header('location: noexist.html');
         exit;
     }
-    foreach($list as $l){
-        if($l['id'] == $threadid){
-            return($l);
-        }
-    }
-    die('何らかのエラーが発生した模様です！安全のため終了します…');
+    $threadoption = getthreads(3,['threadid' => $threadid]);
+    if(empty($threadoption)) die('何らかのエラーが発生した模様です！安全のため終了します…');
+    return $threadoption;
 };
 $threadoption = firstload();
 $title = $threadoption['threadtitle'];

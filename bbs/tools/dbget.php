@@ -38,7 +38,7 @@ function getposts($where, $opt) {
         $posts->exec($createsql);
     }
     if($where == 1){
-        $stmt = $posts->prepare("SELECT * FROM posts WHERE resid > ? AND threadid = ? ORDER BY resid ASC");
+        $stmt = $posts->prepare("SELECT resid,threadid,res,uv,dv,result FROM posts WHERE resid > ? AND threadid = ? ORDER BY resid ASC");
         $stmt->execute([$opt['max'],$opt['threadid']]);
         $pdposts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         return $pdposts;
@@ -143,6 +143,7 @@ function setposts($process, $array) {
         $posts->exec($createsql);
     }
     if($process == 1){
+        if(empty(getthreads(3,['threadid' => $array['threadid']]))) return;
         $insertsql = "INSERT INTO posts (threadid, res,delkey, uv,dv,result) VALUES (:threadid, :res,:delkey,:uv,:dv, :result)";
         $stmt = $posts->prepare($insertsql);
         $stmt->execute([
@@ -153,6 +154,7 @@ function setposts($process, $array) {
             'dv' => json_encode([]),
             'result' => $array['result']
         ]);
+        setthreads(2,['threadid' => $array['threadid']]);
     }
 }
 function setthreads($process, $array) {
@@ -186,6 +188,11 @@ function setthreads($process, $array) {
             ':votes' => 0,
         ]);
 
+    }
+    if($process == 2){
+        $update = "UPDATE list SET replies = replies + 1 WHERE threadid = ?";
+        $stmt = $threadlist->prepare($update);
+        $stmt->execute([$array['threadid']]);
     }
 }
 function setcookies($process, $array) {

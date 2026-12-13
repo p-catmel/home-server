@@ -1,47 +1,20 @@
 <?php
+session_start();
+require "tools/dbget.php";
 function enquirysql(){
     $threadid = $_GET['id'] ?? '';
     $max = $_GET['max'] ?? '';
-    if(!is_string($threadid) || !is_string($max)){
+    $pdposts = getposts(1,['max' => $max,'threadid' => $threadid]);
+    if($pdposts === false || $pdposts === null){
         header('Content-Type: application/json; charset=utf-8');
-        echo false;
+        echo json_encode(false);
         exit;
     }
-    if(empty($max)){
-        $max = 0;
-    }
-    if(empty($threadid)){
-        header('Content-Type: application/json; charset=utf-8');
-        echo false;
-        exit;   
-    }
-    $posts = new PDO('sqlite:db/posts.db');
-    $posts->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $createsql = "CREATE TABLE IF NOT EXISTS posts(
-        resid INTEGER PRIMARY KEY AUTOINCREMENT,
-        threadid INTEGER NOT NULL,
-        res TEXT NOT NULL,
-        result TEXT
-    )";
-    $posts->exec($createsql);
-    $stmt = $posts->prepare("SELECT * FROM posts WHERE resid > ? AND threadid = ? ORDER BY resid ASC");
-    $stmt->execute([$max,$threadid]);
-    $pdposts = $stmt->fetchAll(PDO::FETCH_ASSOC);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($pdposts);
 }
 function load(){
-    $threadlist = new PDO('sqlite:db/threadlist.db');
-    $threadlist->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $createsql = "CREATE TABLE IF NOT EXISTS list(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        threadtitle TEXT NOT NULL,
-        firstres TEXT NOT NULL,
-        delkey TEXT NOT NULL
-    )";
-    $threadlist->exec($createsql);
-    $stmt = $threadlist->query('SELECT * FROM list');
-    $list = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $list = getthreads(2,0);
     echo json_encode($list);
 }
 function createres(){
@@ -62,22 +35,7 @@ function createres(){
     if($act == "acttest"){
         $result = "actの実行に成功しました〜";
     }
-    $posts = new PDO('sqlite:db/posts.db');
-    $posts->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $createsql = "CREATE TABLE IF NOT EXISTS posts(
-        resid INTEGER PRIMARY KEY AUTOINCREMENT,
-        threadid INTEGER NOT NULL,
-        res TEXT NOT NULL,
-        result TEXT
-    )";
-    $posts->exec($createsql);
-    $insertsql = "INSERT INTO posts (res, threadid, result) VALUES (:res, :threadid, :result)";
-    $stmt = $posts->prepare($insertsql);
-    $stmt->execute([
-        'res' => $res,
-        'threadid' => $threadid,
-        'result' => $result
-    ]);
+    setposts(1,['threadid' => $threadid,'res' => $res,'delkey' => $delkey,'result' => $result]);
 }
 
 $execute = $_GET['exec'] ?? '';

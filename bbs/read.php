@@ -1,6 +1,7 @@
 <?php
 require_once 'tools/autologin.php';
 session_start();
+if(empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 function firstload(){
     $threadid = filter_input(INPUT_GET,'threadid',FILTER_VALIDATE_INT);
     if(!$threadid){
@@ -27,10 +28,11 @@ $threadid = $threadoption['id'];
 <body>
     <div>
         <form method="post" id="postform">
-            <input type="text" placeholder="本文" name="res">
-            <input type="text" placeholder="act" name="act">
-            <input type="password" placeholder="削除キー" name="delkey">
+            <input type="text" placeholder="本文" name="res" id="res">
+            <input type="text" placeholder="act" name="act" id="act">
+            <input type="password" placeholder="削除キー" name="delkey" id="delkey">
             <input type="submit" placeholder="投稿!" name="submitbutton" id="submitbutton">
+            <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($_SESSION['csrf'])?>">
         </form>
     </div>
     <div ><ul id="place"></ul></div>

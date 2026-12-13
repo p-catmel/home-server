@@ -72,7 +72,7 @@ function getthreads($where, $opt){
         return $list;
     }
     if($where == 3){
-        $stmt = $threadlist->query('SELECT * FROM list WHERE id = ?');
+        $stmt = $threadlist->prepare('SELECT * FROM list WHERE id = ?');
         $stmt->execute([$opt['threadid']]);
         $list = $stmt->fetch(PDO::FETCH_ASSOC);
         return $list;
@@ -190,8 +190,8 @@ function setthreads($process, $array) {
 
     }
     if($process == 2){
-        $update = "UPDATE list SET replies = replies + 1 WHERE threadid = ?";
-        $stmt = $threadlist->prepare($update);
+        $updatesql = "UPDATE list SET replies = replies + 1 WHERE id = ?";
+        $stmt = $threadlist->prepare($updatesql);
         $stmt->execute([$array['threadid']]);
     }
 }
